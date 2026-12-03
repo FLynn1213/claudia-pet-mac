@@ -423,6 +423,7 @@ final class Pet: NSObject, WKScriptMessageHandler, WKNavigationDelegate, NSMenuD
     var shownScale: CGFloat = 1, shownFoot: CGFloat = 0
     var hitRects: [[CGFloat]]? = nil
     var stamps: [String: String] = [:]
+    let modelQuota = ModelQuota()   // Fable 等单个模型的周额度，见 ModelQuota.swift
     // 鼠标
     var pressed = false, dragging = false, flying = false
     var down: (CGFloat, CGFloat) = (0, 0)
@@ -505,6 +506,7 @@ final class Pet: NSObject, WKScriptMessageHandler, WKNavigationDelegate, NSMenuD
             if !AXProbe.trusted(prompt: true) { log("聊天监视：已请求辅助功能权限，请在系统设置里打开 \(Bundle.main.bundlePath)") }
         }
         Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in self?.poll() }
+        modelQuota.start { [weak self] in self?.stamps["claude-quota"] = nil }   // 拿到新数就让 poll 重读一遍额度
         Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in self?.tick() }
         Timer.scheduledTimer(withTimeInterval: 1.0 / 30, repeats: true) { [weak self] _ in self?.updateIgnore() }
         Timer.scheduledTimer(withTimeInterval: 1.0 / 60, repeats: true) { [weak self] _ in self?.followPoll() }
@@ -614,7 +616,7 @@ final class Pet: NSObject, WKScriptMessageHandler, WKNavigationDelegate, NSMenuD
             switch kind {
             case "sessions": eval("setSessions(\"claude\", \(data))")
             case "state": noticeFromState(v); eval("applyCharState(\"claude\", \(data))")
-            default: eval("setQuota(\"claude\", \(data), \(Int(mt.timeIntervalSince1970)))")
+            default: eval("setQuota(\"claude\", \(js(modelQuota.merge(v))), \(Int(mt.timeIntervalSince1970)))")
             }
         }
         pollTaskNotices()
