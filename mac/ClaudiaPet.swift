@@ -549,7 +549,7 @@ final class Pet: NSObject, WKScriptMessageHandler, WKNavigationDelegate, NSMenuD
                                        "clickBounce": settingOn("clickBounce"), "tumbleActions": settingOn("tumbleActions")]
         eval("init(\(js(manifest))); setCharacter(\(js(current)), true); setAuraMode(\(js(aura))); "
              + "setShowName(\(js((settings["showName"] as? Bool) ?? true))); setPowerSave(\(js(settingFlag("powerSave")))); "
-             + "setQuotaStyle(\(js(quota))); setBehavior(\(js(behavior)))")
+             + "setQuotaStyle(\(js(quota))); setQuotaHalo(\(js(settingOn("quotaHalo")))); setBehavior(\(js(behavior)))")
         settings["lastVersion"] = appVersion(); saveSettings()
         ready = true
         applySizes(anchor: "corner")
@@ -1238,6 +1238,8 @@ final class Pet: NSObject, WKScriptMessageHandler, WKNavigationDelegate, NSMenuD
         let qMenu = NSMenu()
         qMenu.addItem(item("条", #selector(menuQuota(_:)), 1, on: quotaStyle() == "bars"))
         qMenu.addItem(item("文字", #selector(menuQuota(_:)), 0, on: quotaStyle() == "text"))
+        qMenu.addItem(.separator())
+        qMenu.addItem(item("文字光晕", #selector(menuQuotaHalo(_:)), 0, on: settingOn("quotaHalo")))
         let qItem = NSMenuItem(title: "额度样式", action: nil, keyEquivalent: "")
         qItem.submenu = qMenu
         menu.addItem(qItem)
@@ -1365,6 +1367,12 @@ final class Pet: NSObject, WKScriptMessageHandler, WKNavigationDelegate, NSMenuD
     @objc func menuQuota(_ s: NSMenuItem) {
         settings["quotaStyle"] = s.tag == 1 ? "bars" : "text"; saveSettings()
         eval("setQuotaStyle(\(js(quotaStyle())))")
+    }
+    // 额度文字光晕：点一下切换（菜单里画勾），和设置页的「额度文字光晕」是同一个开关
+    @objc func menuQuotaHalo(_ s: NSMenuItem) {
+        let on = !settingOn("quotaHalo")
+        settings["quotaHalo"] = on; saveSettings()
+        eval("setQuotaHalo(\(js(on)))")
     }
     func alert(_ text: String) {
         let a = NSAlert(); a.messageText = appName; a.informativeText = text; a.runModal()
@@ -1545,7 +1553,7 @@ extension Pet {
             "version": appVersion() + " macOS", "platform": "mac", "appVersion": appVersion(), "claudeWindow": true,
             "size": Double(scale()), "textSize": settingNum("textSize", 0.6, 1.6, 1.0), "textLinked": (settings["textLinked"] as? Bool) ?? true,
             "showName": (settings["showName"] as? Bool) ?? true, "aura": aura, "powerSave": settingFlag("powerSave"),
-            "quotaStyle": quotaStyle(),
+            "quotaStyle": quotaStyle(), "quotaHalo": settingOn("quotaHalo"),
             "clickBounce": settingOn("clickBounce"), "tumbleActions": settingOn("tumbleActions"),
             "idleEnabled": settingOn("idleEnabled"), "idleFrequency": freq,
             "notifyResults": settingOn("notifyResults"), "notifyWaiting": settingOn("notifyWaiting"),
@@ -1596,6 +1604,8 @@ extension Pet {
                 settings["showName"] = on; saveSettings(); eval("setShowName(\(js(on)))")
             case "quotaStyle":
                 if let v = value as? String, ["text", "bars"].contains(v) { settings["quotaStyle"] = v; saveSettings(); eval("setQuotaStyle(\(js(v)))") }
+            case "quotaHalo":
+                settings["quotaHalo"] = on; saveSettings(); eval("setQuotaHalo(\(js(on)))")
             case "hideHotkey":
                 if let v = value as? String, v == "off" || Hotkey.label(v) != nil { settings["hideHotkey"] = v; saveSettings(); registerHotkey() }
             case "runMode":

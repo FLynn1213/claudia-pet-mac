@@ -85,8 +85,11 @@ html.frozen *, html.frozen *::before, html.frozen *::after { animation-play-stat
 .m-leave { animation: leave 1s ease-in forwards; }
 @keyframes leave { 0% { transform: none; } 100% { transform: translateX(28%) rotate(4deg); opacity: 0; } }
 @keyframes dash { 0%, 55% { transform: none; } 100% { transform: translateX(28%) rotate(4deg); opacity: 0; } }
-/* 名牌和额度不垫白底：透明背景，字带一圈白色描边，落在 Claude 窗口浅色、深色背景上都看得清 */
+/* 名牌和额度不垫白底：透明背景，字带一圈白色描边，落在 Claude 窗口浅色、深色背景上都看得清。
+   额度那一块的描边可以在设置的「额度」页单独关掉（html.no-quota-halo）：走到深色背景上时白描边会变成一圈发亮的雾，
+   想只看纯文字就关掉；名牌上的名字照旧带描边。text-shadow 会继承，所以 #quota 里每一行、额度条的每个字都跟着一起没 */
 #caption, #quota { --halo: calc(1px * var(--k)); text-shadow: 0 0 var(--halo) #fff, 0 0 calc(var(--halo) * 2) #fff, 0 0 calc(var(--halo) * 3) rgba(255,255,255,.9), 0 0 calc(var(--halo) * 4) rgba(255,255,255,.7); }
+html.no-quota-halo #quota { text-shadow: none; }
 #caption { margin-top: calc(-2px * var(--k)); padding: calc(2px * var(--k)) calc(9px * var(--k)); border-radius: calc(8px * var(--k)); background: transparent;
   color: #6b4a3a; font-weight: 600; font-size: calc(11px * var(--k)); min-height: calc(14px * var(--k));
   max-width: calc(236px * var(--k)); box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -234,6 +237,7 @@ addEventListener('unhandledrejection', e => window.chrome?.webview?.postMessage(
 //   applyCharState(id, s)   Claude 的工作状态（插件写的 claude-state.json）
 //   setQuota(id, q, at)     Claude 的额度（插件写的 claude-quota.json；at 是它的修改时间，秒）
 //   setQuotaStyle(s)        额度怎么显示：'text' 文字（默认）/ 'bars' 额度条（quota-bars.js）
+//   setQuotaHalo(on)        额度文字（含额度条里的字）要不要白色描边光晕；名牌的名字不受影响
 //   handleClick(kind)       单击 = pat（摸摸头），右键菜单「戳一下」= poke
 
 const MOTION = {
@@ -710,6 +714,8 @@ function quotaTier(q) {
 
 // 名牌上的名字：设置里可以关掉（额度照常显示）
 function setShowName(on) { document.documentElement.classList.toggle('no-name', !on) }
+// 额度文字光晕：设置里可以关掉（文字和额度条里的字都不再带白色描边，名牌的名字不受影响）
+function setQuotaHalo(on) { document.documentElement.classList.toggle('no-quota-halo', !on) }
 // 文字大小（设置里和人物大小分开调）：外壳交来人物大小、文字大小、锁没锁；这里定好文字区域放大多少（--k），
 // 把画布尺寸交回外壳去设窗口（窗口 = 画布 × 人物大小）。规则在 text-size.js；锁着时 k = 1，和以前一样
 function setSizes(size, textSize, linked) {

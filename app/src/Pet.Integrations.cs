@@ -17,7 +17,7 @@ namespace Claudia
             {
                 ["version"] = Store.Version + " Windows", ["platform"] = "windows", ["appVersion"] = Store.Version,
                 ["size"] = Scale, ["textSize"] = TextScale, ["textLinked"] = TextLinked, ["showName"] = ShowName,
-                ["aura"] = AuraMode, ["powerSave"] = PowerSave, ["quotaStyle"] = QuotaStyle,
+                ["aura"] = AuraMode, ["powerSave"] = PowerSave, ["quotaStyle"] = QuotaStyle, ["quotaHalo"] = QuotaHalo,
                 ["clickBounce"] = SettingOn("clickBounce"), ["tumbleActions"] = SettingOn("tumbleActions"), ["idleEnabled"] = SettingOn("idleEnabled"), ["idleFrequency"] = IdleFrequency,
                 ["notifyResults"] = SettingOn("notifyResults"), ["notifyWaiting"] = SettingOn("notifyWaiting"), ["notifyBackgroundOnly"] = SettingOn("notifyBackgroundOnly"),
                 ["physicsEnabled"] = PhysicsEnabled, ["ceilingBounce"] = CeilingBounce,
@@ -75,6 +75,7 @@ namespace Claudia
                         case "quotaStyle":
                             if (value is string qs && (qs == "text" || qs == "bars")) { Store.Settings["quotaStyle"] = qs; Store.SaveSettings(); Js($"setQuotaStyle({Q(qs)})"); }
                             break;
+                        case "quotaHalo": Store.Settings["quotaHalo"] = on; Store.SaveSettings(); Js($"setQuotaHalo({(on ? "true" : "false")})"); break;
                         case "runMode":   // 所有几只共用（Store.SetStandalone），别的那几只一秒内跟上
                             if (value is string rm && (rm == "claude" || rm == "standalone")) { Store.SetStandalone(rm == "standalone"); CheckRunMode(); }
                             break;
