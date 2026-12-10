@@ -197,6 +197,7 @@ class Pet:
         self.js(f"init({self.manifest_json}); setCharacter({store.dumps(self.current)}, true); "
                 f"setAuraMode({store.dumps(self.aura_mode())}); setShowName({'true' if self.show_name() else 'false'}); "
                 f"setPowerSave({'true' if store.flag('powerSave') else 'false'}); setQuotaStyle({store.dumps(self.quota_style())}); "
+                f"setQuotaHalo({'true' if self.quota_halo() else 'false'}); "
                 f"setBehavior({store.dumps(self.behavior_state())})")
         last = store.settings.get("lastVersion")
         if not isinstance(store.settings.get("whatsNewSeen"), str):
@@ -1101,6 +1102,10 @@ class Pet:
     def quota_style(self):
         return "bars" if store.settings.get("quotaStyle") == "bars" else "text"
 
+    def quota_halo(self):
+        """额度文字光晕（白色描边）：没存过算开"""
+        return store.setting_on("quotaHalo")
+
     def idle_frequency(self):
         v = store.settings.get("idleFrequency")
         return v if v in ("quiet", "normal", "lively") else "normal"
@@ -1135,6 +1140,7 @@ class Pet:
             "claudeWindow": CLAUDE_WINDOW_SUPPORTED,
             "size": self.scale(), "textSize": self.text_scale(), "textLinked": self.text_linked(), "showName": self.show_name(),
             "aura": self.aura_mode(), "powerSave": store.flag("powerSave"), "quotaStyle": self.quota_style(),
+            "quotaHalo": self.quota_halo(),
             "clickBounce": store.setting_on("clickBounce"), "tumbleActions": store.setting_on("tumbleActions"),
             "idleEnabled": store.setting_on("idleEnabled"), "idleFrequency": self.idle_frequency(),
             "notifyResults": store.setting_on("notifyResults"), "notifyWaiting": store.setting_on("notifyWaiting"),
@@ -1190,6 +1196,11 @@ class Pet:
                     store.settings["quotaStyle"] = value
                     store.save_settings()
                     self.js(f"setQuotaStyle({store.dumps(value)})")
+            elif key == "quotaHalo":
+                if isinstance(value, bool):
+                    store.settings["quotaHalo"] = value
+                    store.save_settings()
+                    self.js(f"setQuotaHalo({'true' if value else 'false'})")
             elif key == "runMode":
                 if value in ("claude", "standalone"):
                     store.set_standalone(value == "standalone")

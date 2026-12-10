@@ -120,6 +120,8 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); ou
 <div class="card" data-tab="quota">
   <div class="item"><div class="label">额度显示样式<small>Claude 的 5 小时 / 每周额度（Claude Code 插件读到的）。额度条：每个额度一条（Claude 橙），后面是已经用了多少和重置时间，快用完时百分比变红</small></div>
     <div class="ctl"><div class="seg" id="quotaStyle"><button data-v="text">文字</button><button data-v="bars">额度条</button></div></div></div>
+  <div class="item"><div class="label">额度文字光晕<small>额度那几行字外面的一圈白色描边，两种样式都算。落在深色背景上时白描边会像发光的雾，想只看纯文字就关掉；名牌上的名字不受影响</small></div>
+    <div class="ctl"><label class="switch"><input type="checkbox" data-key="quotaHalo" aria-label="额度文字光晕"><span></span></label></div></div>
 </div>
 
 <div class="card" data-tab="claude">

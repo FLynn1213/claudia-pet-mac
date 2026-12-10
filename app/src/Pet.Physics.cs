@@ -13,6 +13,8 @@ namespace Claudia
     {
         static bool PowerSave => Store.Flag("powerSave");
         static string QuotaStyle => Store.Settings.TryGetValue("quotaStyle", out var v) && v as string == "bars" ? "bars" : "text";
+        /// <summary>额度文字光晕（一圈白色描边）：没存过算开，和以前的观感一致</summary>
+        static bool QuotaHalo => SettingOn("quotaHalo");
         static void After(int ms, Action a)
         {
             var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
